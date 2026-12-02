@@ -58,7 +58,6 @@ jobs:
           haxelib run lime config ANDROID_SETUP true
       - name: Fix Haxelib
         run: |
-          haxelib set lime git
           haxelib set hxcpp git
           haxelib set flixel git
           haxelib set flixel-addons git
