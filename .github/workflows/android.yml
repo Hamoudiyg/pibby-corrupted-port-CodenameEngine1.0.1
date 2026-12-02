@@ -45,10 +45,14 @@ jobs:
             export/release/android/haxe/
             export/release/android/obj/
 
-      - name: Install and verify libraries
-        run: |
+      -  name: Install and verify libraries
+         run: |
           haxelib newrepo || true
           haxe -cp commandline -D analyzer-optimize --run Main setup -s || true
+
+          if ! haxelib path hxcpp >/dev/null 2>&1; then
+            haxelib install hxcpp --skip-dependencies
+          fi
 
           if ! haxelib path lime >/dev/null 2>&1; then
             haxelib install lime --skip-dependencies
