@@ -1,42 +1,69 @@
 name: Release
-on: workflow_dispatch
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release tag (e.g. v1.0.1)'
+        required: true
+        default: 'v1.0.1'
+      include_ios:
+        description: 'Also build iOS IPA on macOS'
+        type: boolean
+        required: false
+        default: false
 
 permissions: write-all
 
 jobs:
   build-android:
     uses: ./.github/workflows/android.yml
+
   build-ios:
+    if: ${{ inputs.include_ios }}
     uses: ./.github/workflows/ios.yml
 
-  Releaser:
+  releaser:
     needs: [build-android, build-ios]
+    if: ${{ always() && (needs.build-android.result == 'success') && (!inputs.include_ios || needs.build-ios.result == 'success') }}
     runs-on: ubuntu-latest
     steps:
-      - name: Download Android Build
-        uses: actions/download-artifact@main
+      - name: Download Android artifact
+        uses: actions/download-artifact@v4
         with:
           name: Codename Engine Android
-          path: ${{ github.workspace }}
+          path: ${{ github.workspace }}/artifacts_android
 
-      - name: Move Android File
-        run: mv "${{ github.workspace }}/CodenameEngine-release.apk" "${{ github.workspace }}/Codename Engine-Android.apk"
+      - name: Prepare Android release file
+        run: |
+          APK_SRC=$(find "${{ github.workspace }}/artifacts_android" -name "*.apk" | head -n 1)
+          if [ -z "$APK_SRC" ]; then
+            echo "No APK artifact found"
+            exit 1
+          fi
+          cp "$APK_SRC" "${{ github.workspace }}/Codename Engine-Android.apk"
 
-      - name: Download iOS Build
-        uses: actions/download-artifact@main
+      - name: Download iOS artifact (if enabled)
+        if: ${{ inputs.include_ios }}
+        uses: actions/download-artifact@v4
         with:
           name: Codename Engine iOS
-          path: ${{ github.workspace }}
+          path: ${{ github.workspace }}/artifacts_ios
 
-      - name: Move iOS File
-        run: mv "${{ github.workspace }}/CodenameEngine.ipa" "${{ github.workspace }}/Codename Engine-iOS.ipa"
+      - name: Prepare iOS release file (if enabled)
+        if: ${{ inputs.include_ios }}
+        run: |
+          IPA_SRC=$(find "${{ github.workspace }}/artifacts_ios" -name "*.ipa" | head -n 1)
+          if [ -n "$IPA_SRC" ]; then
+            cp "$IPA_SRC" "${{ github.workspace }}/Codename Engine-iOS.ipa"
+          fi
 
-      - name: Publish The Release
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "v1.0.1"
-          tag_name: "v1.0.1"
+          name: ${{ inputs.tag_name }}
+          tag_name: ${{ inputs.tag_name }}
           prerelease: false
           files: |
-            ${{ github.workspace }}/*.apk
-            ${{ github.workspace }}/*.ipa
+            ${{ github.workspace }}/Codename Engine-Android.apk
+            ${{ github.workspace }}/Codename Engine-iOS.ipa

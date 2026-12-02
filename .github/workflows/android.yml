@@ -1,76 +1,93 @@
 name: Android Build
+
 on:
   push:
     branches: ['main']
   workflow_dispatch:
   workflow_call:
+
+env:
+  HAXE_VERSION: 4.3.7
+  HXCPP_COMPILE_CACHE: ${{ github.workspace }}/.hxcpp_cache
+
 jobs:
   build:
     name: Android Build
     permissions: write-all
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
-      - name: Pulling the new commit
+      - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Setting up Haxe
+        with:
+          fetch-depth: 0
+
+      - name: Setup Haxe
         uses: krdlab/setup-haxe@v2
         with:
-          haxe-version: 4.3.7
-      - name: Restore existing build cache for faster compilation
-        uses: actions/cache@v4.2.3
+          haxe-version: ${{ env.HAXE_VERSION }}
+
+      - name: Setup Android NDK
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
         with:
-          # not caching the bin folder to prevent asset duplication and stuff like that
-          key: cache-build-android
+          ndk-version: r25c
+
+      - name: Restore cache
+        uses: actions/cache@v4
+        with:
+          key: cache-android-ubuntu-${{ runner.os }}-v1
+          restore-keys: |
+            cache-android-ubuntu-${{ runner.os }}-
           path: |
+            ~/.gradle
             .haxelib/
+            ${{ env.HXCPP_COMPILE_CACHE }}
             export/release/android/haxe/
             export/release/android/obj/
-      - run: |
-          echo "HXCPP_COMPILE_CACHE=~/.hxcpp" >> $GITHUB_ENV
-      - name: Installing/Updating libraries
+
+      - name: Install and verify libraries
         run: |
-          haxe -cp commandline -D analyzer-optimize --run Main setup -s
-      - name: Configuring Android
-        run: |
+          haxelib newrepo || true
+          haxe -cp commandline -D analyzer-optimize --run Main setup -s || true
+
           if ! haxelib path lime >/dev/null 2>&1; then
             haxelib install lime --skip-dependencies
           fi
-          haxelib run lime config ANDROID_SDK $ANDROID_HOME
-          haxelib run lime config ANDROID_NDK_ROOT $ANDROID_NDK_LATEST_HOME
-          haxelib run lime config JAVA_HOME $JAVA_HOME_21_arm64
+
+          if ! haxelib path hxvlc >/dev/null 2>&1; then
+            haxelib install hxvlc --skip-dependencies || true
+          fi
+
+          OFFICIAL_NDLL=$(find .haxelib/lime -path "*/ndll/Linux64/lime.ndll" ! -path "*/git/*" | head -n 1 || true)
+          if [ -n "$OFFICIAL_NDLL" ] && [ -d ".haxelib/lime/git" ]; then
+            mkdir -p .haxelib/lime/git/ndll/Linux64
+            cp "$OFFICIAL_NDLL" .haxelib/lime/git/ndll/Linux64/lime.ndll
+          fi
+
+      - name: Configure Android environment
+        run: |
+          NDK_PATH="${ANDROID_NDK_HOME:-${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_ROOT}}"
+          JAVA_PATH="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          haxelib run lime setup -alias -y || true
+          haxelib run lime config ANDROID_SDK "$ANDROID_HOME"
+          haxelib run lime config ANDROID_NDK_ROOT "$NDK_PATH"
+          haxelib run lime config JAVA_HOME "$JAVA_PATH"
           haxelib run lime config ANDROID_SETUP true
-      - name: Building the game
-        run: haxelib run lime build android -final
-      - name: Uploading artifact (entire build)
+
+      - name: Build Android APK
+        run: |
+          haxelib run lime build android -final -D ONLY_ARM64
+          APK_FILE=$(find export/release/android/bin/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          if [ -z "$APK_FILE" ]; then
+            echo "APK file not found!"
+            exit 1
+          fi
+          cp "$APK_FILE" "${{ github.workspace }}/CodenameEngine-release.apk"
+
+      - name: Upload Android artifact
         uses: actions/upload-artifact@v4
         with:
           name: Codename Engine Android
-          path: export/release/android/bin/app/build/outputs/apk/release/*.apk
-      - name: Clearing already existing cache
-        uses: actions/github-script@v6
-        with:
-          script: |
-            const caches = await github.rest.actions.getActionsCacheList({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-            })
-            for (const cache of caches.data.actions_caches) {
-              if (cache.key == "cache-build-android") {
-                console.log('Clearing ' + cache.key + '...')
-                await github.rest.actions.deleteActionsCacheById({
-                  owner: context.repo.owner,
-                  repo: context.repo.repo,
-                  cache_id: cache.id,
-                })
-                console.log("Cache cleared.")
-              }
-            }
-      - name: Uploading new cache
-        uses: actions/cache@v4.2.3
-        with:
-          # caching again since for some reason it doesnt work with the first post cache shit
-          key: cache-build-android
           path: |
-            .haxelib/
-            export/release/android/haxe/
-            export/release/android/obj/
+            export/release/android/bin/app/build/outputs/apk/release/*.apk
+            ${{ github.workspace }}/CodenameEngine-release.apk
