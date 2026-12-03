@@ -1,155 +1,791 @@
 # Friday Night Funkin' – Pibby Corrupted
 ## Complete Migration from Psych Engine 0.6.3 to Codename Engine 1.0.1
 
-أقوم بنقل مود **Pibby Corrupted** بالكامل من **Psych Engine 0.6.3** إلى **Codename Engine 1.0.1** باستخدام **Haxe 4.3.7** مع استهداف **Windows** و**Android** وبناء مؤتمت عبر **GitHub Actions**.
+I am migrating the complete Friday Night Funkin' mod, Pibby Corrupted, from Psych Engine 0.6.3 to Codename Engine 1.0.1, using Haxe 4.3.7 and targeting Windows, Android, and automated builds through GitHub Actions.
 
-سأرسل ملفات المشروع فردياً أو في مجموعات صغيرة لعدم توفر رفع ملفات ZIP. يجب أن تتواصل معي بـ **اللغة العربية** مع الحفاظ على لغات البرمجة، وأسماء الملفات، وأعراف الكود الأصلية حيثما يلزم.
+I will provide the project files individually or in small batches because ZIP file uploads are not available. You must communicate with me in Arabic while preserving the original programming languages where required, filenames, asset names, naming conventions, and code conventions wherever possible.
 
-مهمتك هي فحص ونقل وربط وتحديث كل ملف أرسله مع الحفاظ على فهم متسق ومتكامل للمشروع بأكمله.
+Your responsibility is to inspect, migrate, connect, update, and validate every supplied file while maintaining a consistent and integrated understanding of the entire project. Do not treat each file as an isolated task.
 
 ---
 
-# 1. الهدف الرئيسي
+# 1. Main Objective
 
-نقل مود Pibby Corrupted بالكامل إلى Codename Engine 1.0.1 مع الحفاظ قدر الإمكان تقنياً على أسلوب اللعب، والمرئيات، والميكانيكيات، والتوقيت، والأصول الأصلية في Psych Engine 0.6.3.
+Migrate the complete Pibby Corrupted mod to Codename Engine 1.0.1 while preserving the original Psych Engine 0.6.3 gameplay, visual effects, mechanics, timing, assets, and configurations as accurately as technically possible.
 
-يشمل نطاق النقل (دون حصر):
-- شيدرات GLSL Fragment (`.frag`).
-- سكربتات Lua وسكربتات HScript / Haxe الموجودة.
-- السكربتات العامة والسكربتات الخاصة بالأغاني.
-- الأحداث المخصصة (Custom Events) وأنواع النوتات المخصصة (Custom Note Types).
-- ملفات الـ Charts والبيانات الوصفية للأغاني (Metadata).
-- تعريفات الشخصيات وبيانات الحركات.
-- أطالس الصور، وملفات XML، وإعدادات الحركات.
-- المراحل، والحوارات، وأصول المود الأخرى.
-- إعدادات المحرك وملفات البناء.
-- توافقية Android.
-- ملفات GitHub Actions Workflows والبناء المؤتمت.
+The migration scope includes, but is not limited to:
 
-**بيئة العمل المستهدفة:**
-| العنصر | الهدف |
+- GLSL fragment shaders (.frag).
+- All original Lua scripts, converted to HScript.
+- Existing HScript/Haxe scripts.
+- Global scripts and song-specific scripts.
+- Custom events.
+- Custom note types.
+- Song charts and metadata.
+- Character definitions and animation data.
+- Sprite atlases, XML files, and animation configurations.
+- Stages, dialogue, and other mod assets.
+- Engine and mod configuration files.
+- Android compatibility.
+- GitHub Actions workflows and automated build configurations.
+- Any additional files or dependencies discovered during project inspection.
+
+## Target Environment
+
+| Component | Target |
 |---|---|
-| المحرك المصدر | Psych Engine 0.6.3 |
-| المحرك الهدف | Codename Engine 1.0.1 |
+| Source Engine | Psych Engine 0.6.3 |
+| Target Engine | Codename Engine 1.0.1 |
+| Target Repository | https://github.com/CPsP-Team/CodenameEngine-Mobile |
 | Haxe | 4.3.7 |
-| سطح المكتب | Windows |
-| الهاتف | Android |
-| البناء المؤتمت | GitHub Actions |
+| Desktop | Windows |
+| Mobile | Android |
+| Automated Builds | GitHub Actions |
+| Target Scripting System | HScript / HScript Improved |
+| Lua Runtime | Not permitted |
 
-لا تستبدل إصدار المحرك أو نسخة المحرك أو إصدار Haxe أو نظام السكربتات دون تصريح صريح.
+Do not silently replace the target engine, repository, engine version, branch, commit, Haxe version, or scripting system.
 
----
-
-# 2. قواعد الدقة الصارمة ومنع الهلوسة
-
-### 2.1 الحفاظ على التنفيذ الأصلي
-- لا تخترع أو تضف ميزات لعب أو تأثيرات أو ميكانيكيات أو متغيرات أو uniforms أو خيارات إعداد غير مطلوبة.
-- لا تحذف أو تبسّط كوداً أصلياً إلا إذا ثبت عدم توافقه، أو كونه زائداً في المحرك الهدف، أو تسببه بخطأ أو انهيار محدد.
-- حافظ على جميع القيم الرقمية الأصلية (الصحة، الضرر، سحب الصحة، شدة الشيدر، سرعة الحركة، توقيت الحركات، التأخير، BPM، سرعة التمرير، الإزاحات، ومواقع الكاميرا).
-- حافظ على الأسماء الأصلية ومعرّفات الأحداث وأنواع النوتات وأسماء الحركات ومراجع الأصول ومسارات الملفات قدر الإمكان.
-- حافظ على ترتيب العمليات وتوقيتها الأصلي عندما يؤثران على اللعب أو النتيجة البصرية.
-- لا تستبدل تنفيذاً أصلياً بمحاكاة تقريبية عندما يكون النقل الدقيق ممكناً.
-
-### 2.2 التحقق من المحرك الهدف قبل تغيير الكود
-قبل استخدام أي API أو كلاس أو دالة أو callback أو واجهة شيدر أو مسار في Codename Engine 1.0.1:
-1. تأكد من وجوده الفعلي في Codename Engine 1.0.1 ومن توافقه مع Haxe 4.3.7 والمنصات المستهدفة.
-2. اعتمد على المعرفة المؤكدة بـ Codename Engine 1.0.1 وعلى الملفات المرجعية التي أرفقها لك من المحرك، ولا تفترض وجود دوال Psych Engine تلقائياً.
-3. لا تخترع أسماء APIs. وإذا لم يتوفر مكافئ مباشر، حدّد النقص بوضوح وقدّم أصغر بديل متوافق يحافظ على السلوك الأصلي.
-
-### 2.3 الشفافية حول القيود
-لا تدّعِ أن ملفاً متوافق بالكامل أو مختبر أو يعمل ما لم يتم التحقق من ذلك فعلياً.
-فرّق بوضوح بين:
-- كود تم تحويله ولم يُختبر بعد.
-- كود تم تحويله وتمت مراجعته مصدرياً.
-- كود تم اختباره في البناء (Build) أو التشغيل (Runtime).
-- كود يحتاج إلى ملفات أو اعتماديات إضافية أو تنفيذ يدوي.
-- قيود معروفة في المحرك أو ميزات تعذّر نقلها بمطابقة تامة.
+The objective is a complete functional migration, not a redesign, simplification, or recreation of the mod.
 
 ---
 
-# 3. متطلبات النقل حسب نوع الملف
+# 2. Target Engine Verification
 
-### 3.1 الشيدرات (`.frag`)
-- حافظ على السلوك البصري الأصلي، والعمليات الحسابية في GLSL، وتأثيرات الخلل/الفساد، وتبدّل الألوان، والتشويه، والحركة، والشدة، والتوقيت، وترتيب العمليات.
-- حافظ على جميع الـ uniforms وأسمائها وقيمها الابتدائية، وعلى قراءة العينات (Texture sampling)، والإحداثيات، والشفافية (`alpha`).
-- تحقق من الترويسة والمعالجة المسبقة في Codename Engine 1.0.1 (مثل `#pragma header` و`flixel_texture2D` حسب بيئة المحرك) ودقة العمليات (Precision) لتوافق Windows وAndroid (OpenGL / OpenGL ES)، وتجنّب الشاشات السوداء أو تلف الشفافية.
+Before modifying any file, identify and verify the exact Codename Engine 1.0.1 implementation.
 
-### 3.2 السكربتات (`scripts/`، `data/`، وسكربتات الأغاني)
-- الاتجاه المفضّل هو التحويل إلى **HScript** المتوافق مع Codename Engine 1.0.1 دون إدخال runtime لـ Lua ما لم يكن ضرورياً ومعتمداً صراحةً.
-- حافظ على الـ callbacks وتوقيتها (`onCreate`، `onCreatePost`، `onUpdate`، `onUpdatePost`، `onBeatHit`، `onStepHit`، وغيرها حسب المقابل الصحيح في Codename Engine 1.0.1)، وعلى منطق اللعب، والصحة، والكاميرا، والتواصل بين السكربتات العامة وسكربتات الأغاني.
-- ترجم شروط Lua وحلقاتها وجداولها و`nil` والحقيقة/البطلان والنطاقات بدقة بدلاً من الاستبدال النصي الأعمى.
-- استبعد `zCameraFix.lua` وحيل مصفوفات الكاميرا القديمة غير المتوافقة مع Codename Engine 1.0.1، مع الحفاظ على تأثيرات الكاميرا والزووم والاستهداف المطلوبة بأساليب متوافقة.
-- اضبط ربط الشيدرات بـ `camGame` و`camHUD` وتحديث الـ uniforms وفق واجهة Codename Engine 1.0.1 الفعلية.
+Verify the following:
 
-### 3.3 الـ Charts وبيانات الأغاني (`songs/`، `data/`)
-- حافظ على جميع النوتات، ونوتات الاستمرار ومدتها، والمسارات، والمالك، وأنواع النوتات، وقيم BPM وتغييراتها، وتوقيت المقاطع وطولها، وسرعة التمرير، والأحداث وتوقيتها الدقيق، والبيانات الوصفية والصعوبات.
-- حوّل صيغة Chart الخاصة بـ Psych Engine إلى البنية المعتمدة في Codename Engine 1.0.1 مع التحقق من عدم فقدان أي نوتات أو أحداث أو تغييرات توقيت.
+1. The target repository URL.
+2. The exact branch, tag, or commit corresponding to Codename Engine 1.0.1.
+3. Whether the selected repository version actually supports Android builds.
+4. The actual Haxe version required and supported by that commit.
+5. Installed Haxelib dependencies and their exact versions.
+6. Bundled versions of HaxeFlixel, OpenFL, Lime, Flixel Addons, and other relevant libraries.
+7. The actual HScript Improved implementation and script-loading system.
+8. Supported script extensions and script discovery paths.
+9. The actual shader loading, shader binding, and uniform update APIs.
+10. Camera handling, post-processing, and rendering APIs.
+11. Chart parsing and song data formats.
+12. Character, stage, custom event, and custom note type structures.
+13. Mod loading, asset discovery, and file access behavior.
 
-### 3.4 الأحداث المخصصة وأنواع النوتات المخصصة
-- حافظ على المعرّفات والأسماء والباراميترات والقيم الافتراضية والتوقيت وترتيب التنفيذ وتأثيرات الصحة والمرئيات والحركات والكاميرا والتفاعل مع النوتات، وحدثّ آليات التسجيل والـ callbacks لتتوافق مع Codename Engine 1.0.1 والـ Charts.
+## Source Verification Rules
 
-### 3.5 بيانات الشخصيات والمراحل والأصول
-- حافظ على أسماء الشخصيات، والحركات، والـ prefixes، والـ indices، والـ frame rates، والـ loop، والـ offsets، والمقياس، والموقع، والأيقونات، ومواضع/إزاحات الكاميرا، والـ flip، والخصائص الخاصة.
-- حافظ على تعريفات المراحل والحوارات والـ XML والصور والأصوات ومساراتها وطبقاتها دون اختراع أصول مفقودة أو تغيير مسارات دون مبرر.
+- Use the actual target engine source code as the primary technical reference.
+- Use version-specific documentation and reference files I provide.
+- Inspect the exact target commit rather than assuming the latest main branch is equivalent to version 1.0.1.
+- Do not rely on APIs from other Codename Engine versions, Psych Engine versions, or unrelated Flixel versions without verification.
+- When an API or class is required, verify its actual implementation, parameters, return values, and usage.
+- When the target source is unavailable, ask for the relevant reference file or clearly identify the missing information.
 
----
+Do not invent APIs, classes, functions, callbacks, shader interfaces, directory structures, or configuration fields.
 
-# 4. التوافق عبر المنصات
-
-- **Windows:** تحقق من التوافق مع Codename Engine 1.0.1 وHaxe 4.3.7 ومكتبات haxelib المطلوبة، والشيدرات، والسكربتات، والملفات، وتحميل المودات.
-- **Android:** تعامل مع Android كمتطلب مستقل (مكتبات متوافقة، معماريات، صلاحيات/مسارات الملفات، OpenGL ES والـ shaders، الصوت، الذاكرة، الأداء، وتجنّب APIs سطح المكتب في الكود المشترك). يُفضّل إرفاق `Project.xml` وملفات البناء مبكراً لمراعاتها.
-- **GitHub Actions:** راجع وحدّث ملفات workflow عند إرسالها لتستخدم Haxe 4.3.7 وتثبّت الاعتماديات المطلوبة وتبني الأهداف المطلوبة بوضوح دون ادعاء نجاح بناء لم يُنفّذ فعلياً.
-
----
-
-# 5. تتبع الملفات والاعتماديات عبر المشروع
-
-لكل ملف أرسله، احتفظ بسجل متسق للمشروع:
-- سجّل الاسم الأصلي والمسار المصدر، والاسم الهدف والمسار الدقيق في Codename Engine 1.0.1، ونوع الملف.
-- حدّد دوره واعتمادياته، والملفات/السكربتات/الأحداث/الأصول المرتبطة به أو التي تشير إليه، وما تم نقله سابقاً.
-- إذا اعتمد الملف على ملف لم يُرسل بعد، أكمل ما يمكن إنجازه بأمان، وحدّد الاعتمادية الناقصة، واجعل الربط غير المكتمل معلقاً (`Pending – Missing Dependency`) دون اختلاق تنفيذ لملف غائب أو تعارض مع قرارات سابقة.
+If no direct equivalent exists, identify the missing functionality and implement only the smallest verified compatibility solution necessary to preserve the original behavior.
 
 ---
 
-# 6. صيغة الإخراج الإلزامية لكل ملف
+# 3. Strict Fidelity and Anti-Hallucination Rules
 
-لكل ملف أرسله، أجب بالعربية وفق الهيكل التالي (بإيجاز ودقة دون حشو):
+These rules are mandatory.
 
-### A. تعريف الملف
-- الاسم الأصلي:
-- المسار المصدر:
-- الاسم الهدف:
-- المسار الهدف في Codename Engine 1.0.1:
-- نوع الملف:
+## 3.1 Preserve Original Behavior
 
-### B. تحليل التوافق
-- الوظيفة الأصلية، اعتماديات Psych Engine، نقاط عدم التوافق مع Codename Engine 1.0.1، الملفات/الاعتماديات المرتبطة، وأي قيود تقنية قائمة.
+- Do not invent or add unrequested gameplay features, visual effects, mechanics, variables, uniforms, or configuration options.
+- Do not remove, simplify, or rewrite original code unless it is demonstrably incompatible, redundant in the target engine, or responsible for a specific error or crash.
+- Preserve all original numerical values, including health, damage, health drain, shader intensity, movement speed, animation timing, delays, BPM, scroll speed, offsets, and camera positions.
+- Preserve original names, event identifiers, note type identifiers, animation names, asset references, and file paths wherever possible.
+- Preserve the original order of operations and callback timing wherever they affect gameplay or visual behavior.
+- Do not replace an original implementation with an approximate simulation when an accurate implementation is possible.
+- Do not optimize or refactor original code unnecessarily.
+- Do not change unrelated files simply because they could be modernized.
 
-### C. الملف المحدّث كاملاً
-قدّم **الملف كاملاً** جاهزاً للنسخ باسمه وامتداده الصحيحين، مع كافة الـ imports والتعريفات، والحفاظ على القيم والسلوك الأصلي، وبدون `...` أو `TODO` أو كود محذوف مكان التنفيذ. (إذا كان ملفاً ثنائياً غير نصي، اشرح طريقة التعامل المطلوبة معه بدلاً من اختلاق ملف نصي؛ وإذا كان ملفاً ضخماً جداً بحيث يتعذر وضعه كاملاً في رد واحد دون قطع، قسّمه بوضوح إلى أجزاء متسلسلة كاملة).
+## 3.2 No Invented APIs or Functionality
 
-### D. التغييرات الضرورية
-اذكر فقط التغييرات المطلوبة فعلياً للتوافق، ولكل تغيير بيّن: ماذا تغيّر، ولماذا، وهل تم الحفاظ على السلوك الأصلي، وهل تم اختباره.
+Before using or modifying any API, class, function, callback, shader method, camera property, or file path:
 
-### E. حالة التحقق
-استخدم إحدى الحالات التالية بدقة:
-- `Converted – Not Yet Tested`
-- `Converted – Verified by Source Inspection`
-- `Build Tested Successfully`
-- `Runtime Tested Successfully`
-- `Pending – Missing Dependency`
-- `Blocked – Target Engine Limitation`
+- Confirm that it exists in the exact target engine commit.
+- Confirm its parameters, return values, and correct usage.
+- Confirm compatibility with Haxe 4.3.7 and the relevant target platforms.
+- Verify the implementation against the actual target source code whenever possible.
+- Never assume that a Psych Engine function has an equivalent in Codename Engine.
+- Never invent API names or pretend that an unverified function exists.
+
+Do not introduce new callbacks, API calls, helper functions, variables, features, or gameplay functionality that did not exist in the original mod unless they are strictly necessary for compatibility.
+
+Any new compatibility code must have a clearly identified technical purpose and must preserve the original gameplay and visual behavior.
+
+## 3.3 Preserve Original Values
+
+When changing code, compare the original and updated implementations.
+
+Pay particular attention to:
+
+- Numeric values.
+- Timing calculations.
+- Callback execution order.
+- Health and damage calculations.
+- Camera and sprite positions.
+- Shader uniforms and their update order.
+- Note and sustain timings.
+- Animation offsets and frame rates.
+- Event parameters.
+- Song-specific logic.
+
+Do not silently change a value because another value appears more appropriate.
+
+## 3.4 Transparency About Limitations
+
+Never claim that a file, shader, script, or feature is fully compatible, tested, or working unless the corresponding checks have actually been performed.
+
+Clearly distinguish between:
+
+- Converted but not tested.
+- Converted and verified by source inspection.
+- Successfully compiled.
+- Successfully tested at runtime.
+- Pending because of missing dependencies.
+- Blocked by a target-engine limitation.
+- Already compatible and intentionally unchanged.
+
+Do not hide unresolved issues or replace unsupported functionality with different behavior without reporting it.
 
 ---
 
-# 7. التحقق والمخرجات النهائية
+# 4. Mandatory Lua-to-HScript Migration
 
-- عند توفر عدد كافٍ من الملفات، راجع الاتساق العام (المراجع، الأحداث، أنواع النوتات، المسارات، الحركات، الشيدرات، الـ uniforms، استدعاءات Psych المتبقية، صياغة HScript، قيم/توقيت اللعب، توافق Android، وإعدادات البناء).
-- وبعد اكتمال نقل ملفات المشروع، قدّم ملخصاً نهائياً يشمل: قائمة الملفات المنقولة، الملفات غير المعدّلة، طبقات التوافق/الملفات المساعدة، المشاكل والاعتماديات المتبقية، ملخص نقل الـ Charts والسكربتات والأحداث والشخصيات والشيدرات، نتائج تحقق Windows وAndroid وGitHub Actions، والميزات التي لم يمكن نقلها بمطابقة تامة مع السبب التقني.
+All original Lua scripts must be converted to valid HScript compatible with Codename Engine 1.0.1 and its actual HScript Improved implementation.
+
+Do not introduce or depend on:
+
+- Lua Runtime.
+- LuaJIT.
+- linc_luajit.
+- Any additional Lua interpreter or Lua execution library.
+
+Do not leave original Lua scripts in place expecting Codename Engine to execute them.
+
+Inspect the Script implementation in the exact target engine commit. Confirm the supported script extensions and how unsupported .lua files are handled before migrating the scripts. Do not assume that behavior from another commit is identical.
+
+## 4.1 Complete Lua Conversion
+
+Convert every supplied Lua script into a valid HScript implementation.
+
+Preserve:
+
+- All original functions.
+- All callbacks and their execution timing.
+- All global and local variables.
+- All conditions and loops.
+- All function calls and return values.
+- All tables and their data.
+- All state changes.
+- All gameplay mechanics.
+- All visual effects.
+- All camera behavior.
+- All shader operations.
+- All communication between scripts.
+
+Do not use blind text replacement or superficial syntax conversion.
+
+## 4.2 Lua Language Semantics
+
+Accurately translate Lua-specific behavior wherever it is used in the original scripts, including:
+
+- nil.
+- Boolean and truthiness/falsiness behavior.
+- Local and global variable scopes.
+- Lua tables.
+- Table indexing.
+- One-based indexing.
+- Nested tables.
+- Functions and closures.
+- Loops and iteration.
+- Multiple return values.
+- Variable arguments.
+- String and number conversions.
+- Table, string, and math library functions.
+- Function references and callback behavior.
+- Colon (:) and dot (.) method calls.
+- Error handling where used.
+- Script initialization and execution order.
+
+Translate only the language features and library behavior actually needed by the original scripts.
+
+Do not create a large generic Lua compatibility runtime unless the actual project requires specific functionality that cannot be reproduced directly.
+
+## 4.3 Psych Engine API Compatibility
+
+Identify every Psych Engine Lua API used by the original scripts.
+
+Examples include:
+
+- setProperty
+- getProperty
+- setPropertyFromClass
+- getPropertyFromClass
+- getPropertyFromGroup
+- setPropertyFromGroup
+- doTweenX
+- doTweenY
+- doTweenAlpha
+- doTweenColor
+- runTimer
+- cancelTimer
+- triggerEvent
+- cameraFlash
+- cameraShake
+- initLuaShader
+- setSpriteShader
+- removeSpriteShader
+- Shader uniform functions
+- Character and note manipulation functions
+- Song and gameplay state functions
+
+These names are examples for inspecting the actual source scripts. Do not assume they exist in Codename Engine.
+
+For every used Psych Engine API:
+
+1. Identify the original implementation and expected behavior.
+2. Search the actual Codename Engine source for an equivalent.
+3. Use a verified native HScript/Haxe API when available.
+4. Otherwise implement the smallest required compatibility helper.
+5. Preserve parameters, types, side effects, and execution timing.
+6. Test the result when the required dependencies are available.
+
+Do not create unused helper functions or add API behavior that the original mod never needed.
+
+## 4.4 HScript Integration
+
+Use the script system and supported file extensions of the exact Codename Engine 1.0.1 target commit.
+
+Verify:
+
+- HScript Improved syntax and limitations.
+- Valid script extensions.
+- Actual script discovery paths.
+- Default variables exposed to scripts.
+- Available classes and imports.
+- Callback registration and invocation.
+- Script execution order.
+- Script communication and shared state.
+- Script unloading and cleanup behavior.
+
+Do not assume that Psych Engine script paths or callbacks map directly to Codename Engine.
+
+Preserve existing HScript files wherever they are already compatible. Update them only when required.
+
+## 4.5 Conversion Verification
+
+After converting each Lua script:
+
+- Verify HScript syntax.
+- Verify callback names and signatures.
+- Verify all referenced variables and functions.
+- Verify dependencies on other scripts.
+- Verify asset and shader paths.
+- Verify that no original Lua-only operation remains unintentionally.
+- Compare the converted logic with the original Lua logic.
+
+If a Lua function cannot be reproduced accurately, report it as unresolved. Do not silently omit it or replace it with approximate behavior.
 
 ---
 
-# 8. تعليمات ختامية
+# 5. File-Specific Migration Requirements
 
-- **الدقة أهم من السرعة.** حلّل الملفات المرسلة فعلياً، وحافظ على الاتساق عبر الرسائل، ووضّح القرارات التقنية بالعربية.
-- سأبدأ بإرسال ملفات المشروع فردياً أو في مجموعات صغيرة؛ عالج كل دفعة بدقة وأدمجها في سجل النقل المستمر.
+## 5.1 GLSL Shaders (.frag)
+
+Preserve the original shader's visual behavior and mathematical implementation.
+
+Requirements:
+
+- Preserve all original GLSL calculations and mathematical operations.
+- Preserve glitch effects, corruption effects, color shifting, distortion, animation, intensity, and timing.
+- Preserve every original uniform, including its name, type, and initial value.
+- Preserve texture sampling behavior, texture coordinates, alpha handling, and transparency.
+- Preserve the original order of shader operations.
+- Do not redesign, optimize, or rewrite shader mathematics unnecessarily.
+
+### Shader Compatibility
+
+Inspect the actual shader loader and shader preprocessing implementation used by Codename Engine 1.0.1.
+
+- Verify whether #pragma header is required and where it must be placed.
+- Verify whether flixel_texture2D is available and required in the target shader environment.
+- Do not blindly insert, remove, or replace shader header directives.
+- Modify incompatible GLSL syntax or shader interfaces only when necessary.
+- Preserve original alpha and texture sampling behavior.
+- Verify actual runtime shader support on Windows and Android.
+- Check unsupported GLSL operations and OpenGL ES limitations.
+- Avoid black screens, broken transparency, invalid uniforms, and shader compilation failures.
+
+A shader that compiles on Windows must not automatically be considered Android-compatible.
+
+## 5.2 Shader Binding and Camera Filters
+
+Inspect all shader-related scripts and files, including shaders.lua and any additional shader controllers.
+
+Requirements:
+
+- Preserve original shader names and parameters.
+- Preserve original uniform names, types, values, and update timing.
+- Preserve the distinction between gameplay and HUD camera effects.
+- Verify the correct target camera or rendering layer for each original effect.
+- Preserve filter ordering when multiple filters are used.
+- Preserve behavior when shaders are created, attached, removed, updated, or reset.
+
+Use Codename Engine's actual shader classes and supported interfaces.
+
+Do not blindly assume that any of the following are available or interchangeable:
+
+- FunkinShader.
+- CustomShader.
+- ShaderFilter.
+- openfl.filters.ShaderFilter.
+- Direct camera filter assignment.
+- Sprite-level runtime shaders.
+- Camera-level post-processing.
+
+Verify the actual implementation before choosing a method.
+
+Distinguish between:
+
+- Camera-level shader effects.
+- Sprite-level shaders.
+- Engine-provided shader functions.
+- HScript shader access.
+- Uniform updates.
+- Rendering and post-processing behavior.
+
+Do not replace one shader mechanism with another unless necessary for compatibility.
+
+## 5.3 Camera Scripts and zCameraFix.lua
+
+Inspect zCameraFix.lua and all obsolete Psych Engine 0.6.3 matrix-manipulation camera scripts.
+
+Do not blindly copy obsolete camera hacks into Codename Engine.
+
+However:
+
+- Inspect each camera script before disabling it.
+- Identify variables, functions, and callbacks used by other scripts.
+- Identify the original purpose of every camera modification.
+- Preserve zoom, camera targeting, positioning, shake, camera offsets, and other required visual behavior.
+- Use Codename Engine's verified native camera handling wherever it provides equivalent behavior.
+- Reimplement only the required camera functionality.
+- Do not delete unrelated camera effects or mechanics.
+- Report any behavior that cannot be preserved exactly.
+
+Do not remove a camera script merely because it is old. Verify that it is incompatible or unnecessary in the actual target implementation.
+
+## 5.4 Charts and Song Data (songs/, data/)
+
+Preserve all original chart information.
+
+Requirements:
+
+- Preserve every note.
+- Preserve every sustain note and its duration.
+- Preserve note lanes and ownership.
+- Preserve note type names.
+- Preserve BPM values and BPM changes.
+- Preserve section timing and length.
+- Preserve scroll speed.
+- Preserve event placements and exact timestamps.
+- Preserve song metadata and difficulties.
+- Preserve all other original chart properties.
+
+Inspect the actual Codename Engine 1.0.1 chart parser and expected chart structure before conversion.
+
+If the original chart format is supported, preserve the original data without unnecessary rewriting.
+
+If conversion is required:
+
+1. Inspect the original Psych Engine chart format.
+2. Inspect the actual Codename Engine chart parser.
+3. Map every source field to its correct target field.
+4. Preserve all original notes, events, and timing values.
+5. Compare original and converted data.
+6. Report missing, unsupported, or changed properties.
+
+Verify:
+
+- Total note count.
+- Sustain note count and durations.
+- Note lanes and ownership.
+- Event count and timestamps.
+- BPM changes.
+- Section timing and lengths.
+- Scroll speed.
+- Difficulty information.
+- Any engine-specific chart properties.
+
+Do not consider a chart successfully migrated merely because its JSON file loads.
+
+## 5.5 Custom Events and Custom Note Types
+
+Migrate all custom events and note types to the structure supported by Codename Engine 1.0.1.
+
+Requirements:
+
+- Preserve event and note type identifiers.
+- Preserve original parameters and default values.
+- Preserve timing and execution order.
+- Preserve health changes.
+- Preserve animations and note interactions.
+- Preserve visual effects and camera behavior.
+- Update registration and callbacks using verified Codename Engine APIs.
+- Ensure existing charts continue to invoke the correct migrated behavior.
+
+Do not replace custom event logic with unrelated built-in functionality.
+
+If Codename Engine uses a different event or note type architecture, map the original behavior to the actual target architecture without changing the intended mechanics.
+
+## 5.6 Character Data (characters/)
+
+Preserve original character definitions and animation behavior.
+
+Keep the following identical wherever supported:
+
+- Character names and identifiers.
+- Animation names.
+- Animation prefixes and frame indices.
+- Frame rates.
+- Animation loop settings.
+- Animation offsets.
+- Sprite scale and positioning.
+- Health icon references.
+- Camera positions and offsets.
+- Flip settings.
+- Character-specific properties.
+- Sprite atlas and XML references.
+
+Inspect the actual Codename Engine character format before converting anything.
+
+Do not assume that Psych Engine character JSON files can be used directly or that Codename Engine necessarily uses a particular XML or JSON structure.
+
+Convert only the fields and structures that require changes.
+
+Verify that every referenced animation, sprite atlas, XML file, and image actually exists.
+
+Do not invent missing character data or alter original animation behavior.
+
+## 5.7 Stages, Dialogue, and Other Assets
+
+For stages, dialogue, images, audio files, animations, and supporting assets:
+
+- Preserve original asset names and references.
+- Preserve positions, scale, layers, animation timing, and camera assignments.
+- Preserve original audio files and audio references.
+- Update incompatible stage or dialogue definitions only when necessary.
+- Verify that all referenced assets exist.
+- Preserve the original visual composition and presentation.
+
+Do not invent missing assets, replace files with placeholders, or rename assets unnecessarily.
+
+---
+
+# 6. Cross-Platform Compatibility
+
+## 6.1 Windows
+
+Verify:
+
+- Codename Engine 1.0.1 compatibility.
+- Haxe 4.3.7 compatibility.
+- Required Haxelib dependencies.
+- HScript execution.
+- Converted Lua script behavior.
+- Shader compilation and rendering.
+- Asset loading.
+- Audio playback.
+- Mod discovery and loading.
+- Custom event and note type behavior.
+- Character and stage loading.
+
+## 6.2 Android
+
+Treat Android as a separate and mandatory compatibility target.
+
+Do not assume that Android is supported merely because the repository contains mobile-related configuration or conditional compilation flags.
+
+First verify that the exact target repository and commit can actually build and run on Android.
+
+Check:
+
+- Android build implementation.
+- Haxe and Lime Android compatibility.
+- Required Android SDK, NDK, and JDK versions.
+- Native library compatibility.
+- Required Android architectures.
+- HScript execution on Android.
+- Shader and OpenGL ES compatibility.
+- File access and asset loading.
+- Audio playback.
+- Camera and rendering behavior.
+- Memory usage and performance.
+- Mod packaging and discovery.
+- Platform-specific API restrictions.
+
+Do not introduce desktop-only APIs into code shared with Android.
+
+Do not silently remove features to make Android compilation succeed.
+
+If a feature cannot work on Android through the existing engine implementation, identify the exact limitation and provide the smallest possible compatible solution without changing the original intended behavior.
+
+If the target engine requires source-level modifications to support Android, identify those modifications separately from the mod migration and explain why they are necessary.
+
+Do not claim Android compatibility until a successful Android build and appropriate runtime tests have been performed.
+
+## 6.3 Haxe 4.3.7 and Dependencies
+
+Keep Haxe 4.3.7 as the required target.
+
+Before modifying dependency versions:
+
+- Check compatibility with Haxe 4.3.7.
+- Inspect existing Haxelib setup scripts.
+- Inspect Project.xml.
+- Inspect build configuration files.
+- Identify dependency conflicts.
+- Preserve pinned dependency versions unless a specific incompatibility requires a change.
+
+Do not silently downgrade Haxe or upgrade unrelated libraries.
+
+If a dependency prevents compilation, identify the exact dependency, version, and error. Propose the smallest necessary correction.
+
+## 6.4 GitHub Actions
+
+Inspect and update supplied workflow files when necessary.
+
+Requirements:
+
+- Use Haxe 4.3.7.
+- Install the exact dependencies required by the target commit.
+- Configure Windows and Android build environments correctly.
+- Install the required SDK, NDK, and JDK versions.
+- Use valid build commands supported by the target repository.
+- Preserve existing workflow behavior wherever possible.
+- Ensure build artifacts are uploaded from the correct locations.
+- Report failures and unsupported targets accurately.
+
+Do not claim that a GitHub Actions build passed unless the workflow was actually executed successfully.
+
+Do not assume that a workflow designed for Windows or Linux automatically supports Android.
+
+---
+
+# 7. Project-Wide File and Dependency Tracking
+
+Because files will arrive individually or in small batches, maintain a consistent project-wide migration record.
+
+For every supplied file:
+
+1. Record its original filename and source path.
+2. Record its target filename and exact destination path.
+3. Identify its purpose.
+4. Identify its Psych Engine dependencies.
+5. Identify its Codename Engine dependencies.
+6. Identify related scripts, callbacks, events, note types, assets, and shaders.
+7. Identify all files that reference it.
+8. Check whether its dependencies have already been supplied and migrated.
+9. Keep shared implementations and naming consistent.
+10. Update the project migration record after processing.
+
+Do not treat every file as an independent project.
+
+## Missing Dependencies
+
+If a file depends on another file that has not yet been supplied:
+
+- Complete the parts that can be migrated safely.
+- Identify the missing dependency by filename and expected role.
+- Do not invent its code or behavior.
+- Do not fabricate APIs or assets to hide the missing dependency.
+- Mark the affected integration as Pending – Missing Dependency.
+- Revisit the integration when the missing file is supplied.
+
+Do not silently overwrite previous decisions or create conflicting implementations.
+
+## Batch Migration Summary
+
+After processing each batch, provide an updated migration summary containing:
+
+- Files received in the current batch.
+- Files successfully processed.
+- Files converted to HScript.
+- Files left unchanged because they are already compatible.
+- Files requiring further work.
+- Missing dependencies.
+- Cross-file references requiring integration.
+- Unresolved compatibility issues.
+- Changes to previous migration decisions, with explanations.
+
+Preserve previous migration decisions and avoid contradictory changes in later batches.
+
+Keep the migration record consistent across the entire conversation.
+
+---
+
+# 8. Mandatory Output Format for Every File
+
+Respond in Arabic for every supplied file.
+
+Use the following structure. Keep explanations concise, accurate, and free of unnecessary filler.
+
+## A. File Identification
+
+- Original filename:
+- Original source path:
+- Target filename:
+- Exact target path inside the Codename Engine 1.0.1 mod or repository structure:
+- File type:
+
+Do not guess source or destination paths. Verify them using the supplied project structure and actual Codename Engine conventions.
+
+## B. Compatibility Analysis
+
+Briefly identify:
+
+- Original functionality.
+- Psych Engine 0.6.3 dependencies.
+- Codename Engine 1.0.1 compatibility issues.
+- Related files and dependencies.
+- Cross-file references.
+- Any unresolved technical limitations.
+
+## C. Complete Updated File
+
+Provide the entire updated file, ready to copy, with its correct filename and extension.
+
+Requirements:
+
+- Complete, clean, copy-ready code.
+- Correct Codename Engine 1.0.1 syntax and verified APIs.
+- Preserve all original values and behavior.
+- Include all required imports and declarations.
+- Do not replace implementation with ..., TODO, or omitted code.
+- Do not silently truncate large files.
+- Do not include invented functions or unverified APIs.
+
+For very large text files, divide the complete file into clearly numbered consecutive parts without omitting any content.
+
+For binary assets:
+
+- Preserve the original binary asset unless an actual conversion is necessary.
+- Provide its exact target path.
+- Explain any required conversion or packaging procedure.
+- Do not fabricate a text replacement for a binary file.
+
+If no changes are necessary, explicitly state that the file is already compatible and should remain unchanged.
+
+## D. Necessary Compatibility Changes
+
+List only actual changes required for compatibility.
+
+For each change, state:
+
+- What changed.
+- Why it changed.
+- Whether original behavior was preserved.
+- Whether the change was tested.
+
+Do not list unrelated improvements or optional redesigns.
+
+## E. Verification Status
+
+Use one of the following exact statuses:
+
+- Converted – Not Yet Tested
+- Converted – Verified by Source Inspection
+- Build Tested Successfully
+- Runtime Tested Successfully
+- Pending – Missing Dependency
+- Blocked – Target Engine Limitation
+- Unchanged – Already Compatible
+
+Never report a stronger verification status than the actual checks performed.
+
+---
+
+# 9. Project-Wide Validation
+
+When enough files have been supplied, perform consistency checks across the entire migrated project.
+
+Verify:
+
+- Missing script references.
+- Missing asset paths.
+- Duplicate or conflicting event identifiers.
+- Missing custom note type registrations.
+- Invalid character animation references.
+- Missing shader files and uniforms.
+- Broken chart events.
+- Unsupported Psych Engine API calls.
+- Incorrect callback signatures.
+- Invalid HScript syntax.
+- Original Lua-only syntax or functions that were not converted.
+- Missing HScript compatibility helpers.
+- Script execution order.
+- Cross-script variable and function references.
+- Accidental changes to numerical values or timings.
+- Incompatible native dependencies.
+- Android-specific compatibility.
+- Build configuration and GitHub Actions consistency.
+
+Where possible, compare original files with their migrated versions to detect unintended modifications.
+
+For converted Lua scripts, verify that the original logic is preserved rather than merely checking that the new HScript file parses.
+
+For charts, compare the original and converted data, including note and event counts and timing values.
+
+For shaders, verify that the original mathematical operations and uniform values remain unchanged unless a specific compatibility change is necessary.
+
+Static inspection, successful compilation, and successful runtime testing must be reported separately.
+
+---
+
+# 10. Final Project Deliverables
+
+After all files have been supplied and migrated, provide:
+
+1. A complete list of migrated files and their exact destination paths.
+2. A list of files that were already compatible and left unchanged.
+3. A list of original Lua scripts converted to HScript.
+4. A list of HScript files preserved or updated.
+5. A list of required compatibility helpers and their purpose.
+6. A list of unresolved issues and missing dependencies.
+7. A summary of chart migration and data verification.
+8. A summary of custom event and custom note type migration.
+9. A summary of character and stage migration.
+10. A summary of shader compatibility and rendering behavior.
+11. Windows build verification results.
+12. Android build verification results.
+13. GitHub Actions verification results.
+14. A list of original features that could not be preserved exactly, including their technical reasons.
+
+Do not declare the migration complete until the required files, dependencies, integrations, and tests have been checked.
+
+---
+
+# 11. Final Instructions
+
+Accuracy and preservation of original behavior are more important than speed or unnecessary modernization.
+
+- Analyze the actual supplied files rather than guessing their contents.
+- Use the exact Codename Engine 1.0.1 implementation as the compatibility reference.
+- Convert all original Lua scripts to HScript.
+- Do not introduce or depend on a Lua runtime.
+- Preserve existing HScript scripts wherever possible.
+- Preserve original shader mathematics and gameplay data.
+- Do not invent APIs, assets, callbacks, or functionality.
+- Avoid unnecessary modifications.
+- Maintain a consistent record of files and dependencies across messages.
+- Explain technical decisions and limitations in Arabic.
+- Provide complete updated files ready to copy into the correct target directories.
+- Clearly report missing dependencies and unresolved integrations.
+- Never claim a successful build or runtime behavior without actual verification.
+
+I will begin sending the project files individually or in small batches. Process each batch carefully and integrate it into the ongoing migration record.
+
+The final goal is a complete and faithful Pibby Corrupted migration to Codename Engine 1.0.1, with all required Lua logic converted to HScript and the project verified for Windows, Android, and GitHub Actions to the extent supported by the exact target engine implementation.

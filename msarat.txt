@@ -1,0 +1,153 @@
+psych engine 1.0.4
+
+mods/pibby corrupted/
+├── characters/
+│   └── pibby_corrupted.json
+├── custom_events/
+│   ├── screen_glitch.lua
+│   └── screen_glitch.txt
+├── custom_notetypes/
+│   └── corrupted_note.lua
+├── data/
+│   └── corruption/
+│       ├── events.json
+│       └── script.lua
+├── fonts/
+├── images/
+│   ├── characters/
+│   └── stages/
+├── music/
+├── scripts/
+│   └── shaders.lua
+├── shaders/
+│   └── glitch_effect.frag
+├── songs/
+│   └── corruption/
+│       ├── Inst.ogg
+│       ├── Voices.ogg
+│       └── corruption-hard.json
+├── sounds/
+└── stages/
+    └── corrupted_void.json
+	
+	
+codename engine 1.0.1 or newer
+
+mods/pibby corrupted/
+├── data/
+│   ├── characters/
+│   │   └── pibby_corrupted.xml
+│   ├── events/
+│   │   └── screen_glitch.hx
+│   ├── notes/
+│   │   └── corrupted_note.hx
+│   ├── scripts/
+│   │   └── global_mod.hx
+│   └── stages/
+│       └── corrupted_void.xml
+├── fonts/
+├── images/
+│   ├── characters/
+│   │   ├── pibby_corrupted.png
+│   │   └── pibby_corrupted.xml
+│   └── stages/
+│       ├── corrupted_void.png
+│       └── corrupted_void.xml
+├── music/
+├── shaders/
+│   └── glitch_effect.frag
+├── songs/
+│   └── corruption/
+│       ├── scripts/
+│       │   └── song_script.hx
+│       ├── song/
+│       │   ├── Inst.ogg
+│       │   └── Voices.ogg
+│       ├── chart.json
+│       └── events.json
+└── sounds/
+	
+	
+ 
+ 
+ 
+ 1. أغنية (مثال: corruption)
+   Psych 1.0.4 : songs/corruption/corruption-hard.json  +  data/corruption/script.lua
+   Codename    : songs/corruption/chart.json            +  songs/corruption/scripts/script.hx
+
+2. شخصية (مثال: pibby_corrupted)
+   Psych 1.0.4 : characters/pibby_corrupted.json        (بيانات JSON + أنميشن)
+   Codename    : data/characters/pibby_corrupted.xml    (تعريف XML) + images/characters/pibby_corrupted.png/.xml
+
+3. حدث مخصص (مثال: screen_glitch)
+   Psych 1.0.4 : custom_events/screen_glitch.lua + custom_events/screen_glitch.txt
+   Codename    : data/events/screen_glitch.hx
+
+4. نوع نوت مخصص (مثال: corrupted_note)
+   Psych 1.0.4 : custom_notetypes/corrupted_note.lua
+   Codename    : data/notes/corrupted_note.hx
+
+5. شيدر (مثال: glitch_effect)
+   Psych 1.0.4 : shaders/glitch_effect.frag  (يُستدعى عبر Lua / ShaderFilter)
+   Codename    : shaders/glitch_effect.frag  (يُستدعى عبر HScript / FlxRuntimeShader / ShaderFilter)
+   
+
+خطوات التحويل والنقل خطوة بخطوة في مدير الملفات
+1. نقل المجلدات الثابتة والشيدرات
+افتح مجلد المود في Psych Engine وانسخ المجلدات التالية كما هي إلى مجلد المود في Codename Engine:
+
+images/ (بما فيها المجلدات الفرعية مثل characters/ و stages/)
+
+sounds/
+
+music/
+
+fonts/
+
+shaders/ (ملفات .frag)
+
+في images/characters/ و images/stages/: تأكد أن كل شخصية أو مرحلة لها ملف الصورة (.png) وملف الإطارات/الـ XML الخاص بالسبرايت شيت (.xml) إن كانت تستخدم Sparrow/XML.
+
+2. نقل وتنظيم ملفات الأغاني (songs/ و data/<song>/)
+داخل mods/<اسم_المود>/songs/<اسم_الاغنية>/ في Codename Engine:
+
+أنشئ مجلداً فرعياً باسم song/ وانقل بداخله ملفات الصوت مثل Inst.ogg و Voices.ogg (حسب نظام صوتيات الأغنية في نسختك من Codename).
+
+انسخ ملف الشارت من songs/<اسم_الاغنية>/ في Psych Engine وسمّه chart.json داخل songs/<اسم_الاغنية>/ في Codename Engine (مع الحفاظ على النوتات والتوقيتات كما هي).
+
+من data/<اسم_الاغنية>/ في Psych Engine:
+
+انقل events.json إلى songs/<اسم_الاغنية>/events.json في Codename Engine.
+
+إذا كان لديك سكربت خاص بالأغنية مثل script.lua أو script.hx، أنشئ المجلد songs/<اسم_الاغنية>/scripts/ وحوّل السكربت إلى صيغة .hx متوافقة مع Codename Engine.
+
+3. تحويل الشخصيات والمراحل (characters/ و stages/)
+الشخصيات:
+
+في Psych Engine كانت ملفات التعريف بصيغة .json داخل characters/.
+
+في Codename Engine تُنشأ ملفات تعريف الشخصية بصيغة .xml داخل data/characters/<اسم_الشخصية>.xml مع مطابقة اسم الأنميشن، الإحداثيات (x/y أو offsets)، scale، أيقونة الصحة، وموقع الكاميرا، مع بقاء صور الأنميشن في images/characters/.
+
+المراحل:
+
+في Psych Engine كانت ملفات المراحل بصيغة .json (أو .lua/.hx).
+
+في Codename Engine تُوضع ملفات تعريف المرحلة في data/stages/<اسم_المرحلة>.xml (ويمكن إرفاق سكربت .hx إذا كانت المرحلة تحتوي حركة أو برمجة خاصة).
+
+4. تحويل السكربتات العامة، الأحداث، والنوتات
+السكربتات العامة (scripts/*.lua أو .hx):
+
+تُحوّل إلى سكربتات HScript (.hx) وتُوضع في data/scripts/ في Codename Engine، مع استبدال دوال Psych Lua الخاصة بالشيدرات والكاميرا والأحداث بما يقابلها في HScript و ShaderFilter / FlxRuntimeShader.
+
+الأحداث المخصصة (custom_events/*.lua + .txt):
+
+يُحوّل منطق الحدث من .lua إلى .hx ويُوضع في data/events/<اسم_الحدث>.hx (ملف .txt كان للوصف في Psych ولا يُنقل كملف حدث برمجي بنفس الشكل).
+
+أنواع النوتات المخصصة (custom_notetypes/*.lua):
+
+يُحوّل سلوك النوت (مثل الضرر أو التأثير عند الضغط أو التفويت) إلى .hx ويُوضع في data/notes/<اسم_النوت>.hx.
+
+نصائح سريعة لتجنب الأخطاء في مدير الملفات
+توحيد أسماء الملفات والمجلدات: استخدم أحرفاً صغيرة وأسماء واضحة بدون مسافات مزعجة حيثما أمكن، وتأكد من تطابق الاسم في الكود/الـ XML مع اسم الملف الفعلي في images/ أو shaders/ أو songs/.
+
+تنظيف الملفات غير المتوافقة: لا تترك سكربتات zCameraFix.lua أو استدعاءات initLuaShader / setSpriteShader القديمة داخل مجلدات Codename Engine لأنها مبنية لواجهة Lua الخاصة بـ Psych.
