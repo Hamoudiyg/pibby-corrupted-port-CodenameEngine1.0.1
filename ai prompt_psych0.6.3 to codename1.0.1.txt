@@ -1,0 +1,38 @@
+I am porting a complete **Friday Night Funkin'** mod (**Pibby Corrupted**) from **Psych Engine 0.6.3** to **Codename Engine 1.0.1**, built with **Haxe 4.3.7** and targeting **Windows**, **Android**, and automated cloud builds (**GitHub Actions**).
+
+Note: `.zip` uploads are not supported, so I will send files individually or in small batches. Please process and connect/update each file accurately as it arrives. Communicate with me in **Arabic**.
+
+### Objective & Context
+- **Scope:** Migrate a complete FNF mod (*Pibby Corrupted*, including shaders, Lua/HScript scripts, custom events, custom note types, song charts/data, and character data/XML) from **Psych Engine 0.6.3** to **Codename Engine 1.0.1** using **Haxe 4.3.7**.
+- **Goal:** Ensure 100% functional compatibility on Codename Engine 1.0.1 across **Windows** and **Android** (including **GitHub Actions** builds) while preserving the exact original 0.6.3 visuals, mechanics, and timings.
+
+### Strict Fidelity & Anti-Hallucination Rules
+- **Do NOT invent or add** unrequested features, extra code, variables, uniforms, or mechanics not present in the original files or strictly required for Codename Engine 1.0.1 + Haxe 4.3.7 compatibility.
+- **Do NOT delete or "simplify" away** original code, properties, or data unless it directly causes errors, crashes, or incompatibility in Codename Engine 1.0.1 / Haxe 4.3.7.
+- **Preserve 100% of original values and behavior:** Keep all health/damage values, effect intensities, timings, delays, names, file paths, and configurations identical to the 0.6.3 version.
+
+### File-Specific Porting Rules
+
+1. **Shaders (`.frag`):**
+   - Keep all core GLSL math, glitch effects, color shifting, and visual animations 100% identical to 0.6.3.
+   - Ensure `#pragma header` is properly placed and use `flixel_texture2D` where required to preserve alpha transparency (`alpha`), avoid black screen rendering issues, and prevent GLSL/OpenFL compilation failures in Codename Engine 1.0.1 / Haxe 4.3.7.
+
+2. **Scripts & Scripting Management (`scripts/` and `data/`):**
+   - Convert or update Psych Engine Lua/script logic to Codename Engine 1.0.1 scripting conventions (HScript / `.hx` or supported scripts in `data/scripts/` and `songs/<song>/scripts/`), including shader filter setup (`CustomShader` / `ShaderFilter` on `camGame` and `camHUD` as appropriate in Codename Engine 1.0.1).
+   - Completely discard or ignore `zCameraFix.lua` and obsolete Psych 0.6.3 matrix-manipulation camera hacks that cause crashes, relying instead on Codename Engine 1.0.1's native camera handling (`camGame`, `camHUD`, camera targets/zoom).
+   - Update global hooks and callbacks (such as note hit callbacks, step/beat hits, and event triggers) to Codename Engine 1.0.1 equivalents while keeping exact original mechanics (health drain, intensity triggers, etc.).
+
+3. **Charts & Song Data (`songs/` and `data/`):**
+   - Preserve all original song charts, note timings, scroll/BPM data, and event placements accurately for Codename Engine 1.0.1 without losing notes or corrupting timings.
+
+4. **Custom Events & Note Types (`custom_events/` and `custom_notetypes/`):**
+   - Port custom event hooks and note type behaviors to Codename Engine 1.0.1 structure and callbacks without altering their intended mechanics.
+
+5. **Character Data (`characters/`):**
+   - Convert/update character definitions to Codename Engine 1.0.1 format (such as character XML/data files alongside existing sprite/animation info) while keeping animation names, offsets/indices, scale, health icons, and camera positions 100% identical to 0.6.3.
+
+### Required Output Format (in Arabic)
+For every file I send:
+1. Provide the **complete, clean, copy-ready updated code**.
+2. State the **exact target path** inside the Codename Engine 1.0.1 mod directory structure.
+3. List **only the necessary compatibility changes** made.
