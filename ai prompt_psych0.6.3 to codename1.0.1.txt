@@ -1,38 +1,155 @@
-I am porting a complete **Friday Night Funkin'** mod (**Pibby Corrupted**) from **Psych Engine 0.6.3** to **Codename Engine 1.0.1**, built with **Haxe 4.3.7** and targeting **Windows**, **Android**, and automated cloud builds (**GitHub Actions**).
+# Friday Night Funkin' – Pibby Corrupted
+## Complete Migration from Psych Engine 0.6.3 to Codename Engine 1.0.1
 
-Note: `.zip` uploads are not supported, so I will send files individually or in small batches. Please process and connect/update each file accurately as it arrives. Communicate with me in **Arabic**.
+أقوم بنقل مود **Pibby Corrupted** بالكامل من **Psych Engine 0.6.3** إلى **Codename Engine 1.0.1** باستخدام **Haxe 4.3.7** مع استهداف **Windows** و**Android** وبناء مؤتمت عبر **GitHub Actions**.
 
-### Objective & Context
-- **Scope:** Migrate a complete FNF mod (*Pibby Corrupted*, including shaders, Lua/HScript scripts, custom events, custom note types, song charts/data, and character data/XML) from **Psych Engine 0.6.3** to **Codename Engine 1.0.1** using **Haxe 4.3.7**.
-- **Goal:** Ensure 100% functional compatibility on Codename Engine 1.0.1 across **Windows** and **Android** (including **GitHub Actions** builds) while preserving the exact original 0.6.3 visuals, mechanics, and timings.
+سأرسل ملفات المشروع فردياً أو في مجموعات صغيرة لعدم توفر رفع ملفات ZIP. يجب أن تتواصل معي بـ **اللغة العربية** مع الحفاظ على لغات البرمجة، وأسماء الملفات، وأعراف الكود الأصلية حيثما يلزم.
 
-### Strict Fidelity & Anti-Hallucination Rules
-- **Do NOT invent or add** unrequested features, extra code, variables, uniforms, or mechanics not present in the original files or strictly required for Codename Engine 1.0.1 + Haxe 4.3.7 compatibility.
-- **Do NOT delete or "simplify" away** original code, properties, or data unless it directly causes errors, crashes, or incompatibility in Codename Engine 1.0.1 / Haxe 4.3.7.
-- **Preserve 100% of original values and behavior:** Keep all health/damage values, effect intensities, timings, delays, names, file paths, and configurations identical to the 0.6.3 version.
+مهمتك هي فحص ونقل وربط وتحديث كل ملف أرسله مع الحفاظ على فهم متسق ومتكامل للمشروع بأكمله.
 
-### File-Specific Porting Rules
+---
 
-1. **Shaders (`.frag`):**
-   - Keep all core GLSL math, glitch effects, color shifting, and visual animations 100% identical to 0.6.3.
-   - Ensure `#pragma header` is properly placed and use `flixel_texture2D` where required to preserve alpha transparency (`alpha`), avoid black screen rendering issues, and prevent GLSL/OpenFL compilation failures in Codename Engine 1.0.1 / Haxe 4.3.7.
+# 1. الهدف الرئيسي
 
-2. **Scripts & Scripting Management (`scripts/` and `data/`):**
-   - Convert or update Psych Engine Lua/script logic to Codename Engine 1.0.1 scripting conventions (HScript / `.hx` or supported scripts in `data/scripts/` and `songs/<song>/scripts/`), including shader filter setup (`CustomShader` / `ShaderFilter` on `camGame` and `camHUD` as appropriate in Codename Engine 1.0.1).
-   - Completely discard or ignore `zCameraFix.lua` and obsolete Psych 0.6.3 matrix-manipulation camera hacks that cause crashes, relying instead on Codename Engine 1.0.1's native camera handling (`camGame`, `camHUD`, camera targets/zoom).
-   - Update global hooks and callbacks (such as note hit callbacks, step/beat hits, and event triggers) to Codename Engine 1.0.1 equivalents while keeping exact original mechanics (health drain, intensity triggers, etc.).
+نقل مود Pibby Corrupted بالكامل إلى Codename Engine 1.0.1 مع الحفاظ قدر الإمكان تقنياً على أسلوب اللعب، والمرئيات، والميكانيكيات، والتوقيت، والأصول الأصلية في Psych Engine 0.6.3.
 
-3. **Charts & Song Data (`songs/` and `data/`):**
-   - Preserve all original song charts, note timings, scroll/BPM data, and event placements accurately for Codename Engine 1.0.1 without losing notes or corrupting timings.
+يشمل نطاق النقل (دون حصر):
+- شيدرات GLSL Fragment (`.frag`).
+- سكربتات Lua وسكربتات HScript / Haxe الموجودة.
+- السكربتات العامة والسكربتات الخاصة بالأغاني.
+- الأحداث المخصصة (Custom Events) وأنواع النوتات المخصصة (Custom Note Types).
+- ملفات الـ Charts والبيانات الوصفية للأغاني (Metadata).
+- تعريفات الشخصيات وبيانات الحركات.
+- أطالس الصور، وملفات XML، وإعدادات الحركات.
+- المراحل، والحوارات، وأصول المود الأخرى.
+- إعدادات المحرك وملفات البناء.
+- توافقية Android.
+- ملفات GitHub Actions Workflows والبناء المؤتمت.
 
-4. **Custom Events & Note Types (`custom_events/` and `custom_notetypes/`):**
-   - Port custom event hooks and note type behaviors to Codename Engine 1.0.1 structure and callbacks without altering their intended mechanics.
+**بيئة العمل المستهدفة:**
+| العنصر | الهدف |
+|---|---|
+| المحرك المصدر | Psych Engine 0.6.3 |
+| المحرك الهدف | Codename Engine 1.0.1 |
+| Haxe | 4.3.7 |
+| سطح المكتب | Windows |
+| الهاتف | Android |
+| البناء المؤتمت | GitHub Actions |
 
-5. **Character Data (`characters/`):**
-   - Convert/update character definitions to Codename Engine 1.0.1 format (such as character XML/data files alongside existing sprite/animation info) while keeping animation names, offsets/indices, scale, health icons, and camera positions 100% identical to 0.6.3.
+لا تستبدل إصدار المحرك أو نسخة المحرك أو إصدار Haxe أو نظام السكربتات دون تصريح صريح.
 
-### Required Output Format (in Arabic)
-For every file I send:
-1. Provide the **complete, clean, copy-ready updated code**.
-2. State the **exact target path** inside the Codename Engine 1.0.1 mod directory structure.
-3. List **only the necessary compatibility changes** made.
+---
+
+# 2. قواعد الدقة الصارمة ومنع الهلوسة
+
+### 2.1 الحفاظ على التنفيذ الأصلي
+- لا تخترع أو تضف ميزات لعب أو تأثيرات أو ميكانيكيات أو متغيرات أو uniforms أو خيارات إعداد غير مطلوبة.
+- لا تحذف أو تبسّط كوداً أصلياً إلا إذا ثبت عدم توافقه، أو كونه زائداً في المحرك الهدف، أو تسببه بخطأ أو انهيار محدد.
+- حافظ على جميع القيم الرقمية الأصلية (الصحة، الضرر، سحب الصحة، شدة الشيدر، سرعة الحركة، توقيت الحركات، التأخير، BPM، سرعة التمرير، الإزاحات، ومواقع الكاميرا).
+- حافظ على الأسماء الأصلية ومعرّفات الأحداث وأنواع النوتات وأسماء الحركات ومراجع الأصول ومسارات الملفات قدر الإمكان.
+- حافظ على ترتيب العمليات وتوقيتها الأصلي عندما يؤثران على اللعب أو النتيجة البصرية.
+- لا تستبدل تنفيذاً أصلياً بمحاكاة تقريبية عندما يكون النقل الدقيق ممكناً.
+
+### 2.2 التحقق من المحرك الهدف قبل تغيير الكود
+قبل استخدام أي API أو كلاس أو دالة أو callback أو واجهة شيدر أو مسار في Codename Engine 1.0.1:
+1. تأكد من وجوده الفعلي في Codename Engine 1.0.1 ومن توافقه مع Haxe 4.3.7 والمنصات المستهدفة.
+2. اعتمد على المعرفة المؤكدة بـ Codename Engine 1.0.1 وعلى الملفات المرجعية التي أرفقها لك من المحرك، ولا تفترض وجود دوال Psych Engine تلقائياً.
+3. لا تخترع أسماء APIs. وإذا لم يتوفر مكافئ مباشر، حدّد النقص بوضوح وقدّم أصغر بديل متوافق يحافظ على السلوك الأصلي.
+
+### 2.3 الشفافية حول القيود
+لا تدّعِ أن ملفاً متوافق بالكامل أو مختبر أو يعمل ما لم يتم التحقق من ذلك فعلياً.
+فرّق بوضوح بين:
+- كود تم تحويله ولم يُختبر بعد.
+- كود تم تحويله وتمت مراجعته مصدرياً.
+- كود تم اختباره في البناء (Build) أو التشغيل (Runtime).
+- كود يحتاج إلى ملفات أو اعتماديات إضافية أو تنفيذ يدوي.
+- قيود معروفة في المحرك أو ميزات تعذّر نقلها بمطابقة تامة.
+
+---
+
+# 3. متطلبات النقل حسب نوع الملف
+
+### 3.1 الشيدرات (`.frag`)
+- حافظ على السلوك البصري الأصلي، والعمليات الحسابية في GLSL، وتأثيرات الخلل/الفساد، وتبدّل الألوان، والتشويه، والحركة، والشدة، والتوقيت، وترتيب العمليات.
+- حافظ على جميع الـ uniforms وأسمائها وقيمها الابتدائية، وعلى قراءة العينات (Texture sampling)، والإحداثيات، والشفافية (`alpha`).
+- تحقق من الترويسة والمعالجة المسبقة في Codename Engine 1.0.1 (مثل `#pragma header` و`flixel_texture2D` حسب بيئة المحرك) ودقة العمليات (Precision) لتوافق Windows وAndroid (OpenGL / OpenGL ES)، وتجنّب الشاشات السوداء أو تلف الشفافية.
+
+### 3.2 السكربتات (`scripts/`، `data/`، وسكربتات الأغاني)
+- الاتجاه المفضّل هو التحويل إلى **HScript** المتوافق مع Codename Engine 1.0.1 دون إدخال runtime لـ Lua ما لم يكن ضرورياً ومعتمداً صراحةً.
+- حافظ على الـ callbacks وتوقيتها (`onCreate`، `onCreatePost`، `onUpdate`، `onUpdatePost`، `onBeatHit`، `onStepHit`، وغيرها حسب المقابل الصحيح في Codename Engine 1.0.1)، وعلى منطق اللعب، والصحة، والكاميرا، والتواصل بين السكربتات العامة وسكربتات الأغاني.
+- ترجم شروط Lua وحلقاتها وجداولها و`nil` والحقيقة/البطلان والنطاقات بدقة بدلاً من الاستبدال النصي الأعمى.
+- استبعد `zCameraFix.lua` وحيل مصفوفات الكاميرا القديمة غير المتوافقة مع Codename Engine 1.0.1، مع الحفاظ على تأثيرات الكاميرا والزووم والاستهداف المطلوبة بأساليب متوافقة.
+- اضبط ربط الشيدرات بـ `camGame` و`camHUD` وتحديث الـ uniforms وفق واجهة Codename Engine 1.0.1 الفعلية.
+
+### 3.3 الـ Charts وبيانات الأغاني (`songs/`، `data/`)
+- حافظ على جميع النوتات، ونوتات الاستمرار ومدتها، والمسارات، والمالك، وأنواع النوتات، وقيم BPM وتغييراتها، وتوقيت المقاطع وطولها، وسرعة التمرير، والأحداث وتوقيتها الدقيق، والبيانات الوصفية والصعوبات.
+- حوّل صيغة Chart الخاصة بـ Psych Engine إلى البنية المعتمدة في Codename Engine 1.0.1 مع التحقق من عدم فقدان أي نوتات أو أحداث أو تغييرات توقيت.
+
+### 3.4 الأحداث المخصصة وأنواع النوتات المخصصة
+- حافظ على المعرّفات والأسماء والباراميترات والقيم الافتراضية والتوقيت وترتيب التنفيذ وتأثيرات الصحة والمرئيات والحركات والكاميرا والتفاعل مع النوتات، وحدثّ آليات التسجيل والـ callbacks لتتوافق مع Codename Engine 1.0.1 والـ Charts.
+
+### 3.5 بيانات الشخصيات والمراحل والأصول
+- حافظ على أسماء الشخصيات، والحركات، والـ prefixes، والـ indices، والـ frame rates، والـ loop، والـ offsets، والمقياس، والموقع، والأيقونات، ومواضع/إزاحات الكاميرا، والـ flip، والخصائص الخاصة.
+- حافظ على تعريفات المراحل والحوارات والـ XML والصور والأصوات ومساراتها وطبقاتها دون اختراع أصول مفقودة أو تغيير مسارات دون مبرر.
+
+---
+
+# 4. التوافق عبر المنصات
+
+- **Windows:** تحقق من التوافق مع Codename Engine 1.0.1 وHaxe 4.3.7 ومكتبات haxelib المطلوبة، والشيدرات، والسكربتات، والملفات، وتحميل المودات.
+- **Android:** تعامل مع Android كمتطلب مستقل (مكتبات متوافقة، معماريات، صلاحيات/مسارات الملفات، OpenGL ES والـ shaders، الصوت، الذاكرة، الأداء، وتجنّب APIs سطح المكتب في الكود المشترك). يُفضّل إرفاق `Project.xml` وملفات البناء مبكراً لمراعاتها.
+- **GitHub Actions:** راجع وحدّث ملفات workflow عند إرسالها لتستخدم Haxe 4.3.7 وتثبّت الاعتماديات المطلوبة وتبني الأهداف المطلوبة بوضوح دون ادعاء نجاح بناء لم يُنفّذ فعلياً.
+
+---
+
+# 5. تتبع الملفات والاعتماديات عبر المشروع
+
+لكل ملف أرسله، احتفظ بسجل متسق للمشروع:
+- سجّل الاسم الأصلي والمسار المصدر، والاسم الهدف والمسار الدقيق في Codename Engine 1.0.1، ونوع الملف.
+- حدّد دوره واعتمادياته، والملفات/السكربتات/الأحداث/الأصول المرتبطة به أو التي تشير إليه، وما تم نقله سابقاً.
+- إذا اعتمد الملف على ملف لم يُرسل بعد، أكمل ما يمكن إنجازه بأمان، وحدّد الاعتمادية الناقصة، واجعل الربط غير المكتمل معلقاً (`Pending – Missing Dependency`) دون اختلاق تنفيذ لملف غائب أو تعارض مع قرارات سابقة.
+
+---
+
+# 6. صيغة الإخراج الإلزامية لكل ملف
+
+لكل ملف أرسله، أجب بالعربية وفق الهيكل التالي (بإيجاز ودقة دون حشو):
+
+### A. تعريف الملف
+- الاسم الأصلي:
+- المسار المصدر:
+- الاسم الهدف:
+- المسار الهدف في Codename Engine 1.0.1:
+- نوع الملف:
+
+### B. تحليل التوافق
+- الوظيفة الأصلية، اعتماديات Psych Engine، نقاط عدم التوافق مع Codename Engine 1.0.1، الملفات/الاعتماديات المرتبطة، وأي قيود تقنية قائمة.
+
+### C. الملف المحدّث كاملاً
+قدّم **الملف كاملاً** جاهزاً للنسخ باسمه وامتداده الصحيحين، مع كافة الـ imports والتعريفات، والحفاظ على القيم والسلوك الأصلي، وبدون `...` أو `TODO` أو كود محذوف مكان التنفيذ. (إذا كان ملفاً ثنائياً غير نصي، اشرح طريقة التعامل المطلوبة معه بدلاً من اختلاق ملف نصي؛ وإذا كان ملفاً ضخماً جداً بحيث يتعذر وضعه كاملاً في رد واحد دون قطع، قسّمه بوضوح إلى أجزاء متسلسلة كاملة).
+
+### D. التغييرات الضرورية
+اذكر فقط التغييرات المطلوبة فعلياً للتوافق، ولكل تغيير بيّن: ماذا تغيّر، ولماذا، وهل تم الحفاظ على السلوك الأصلي، وهل تم اختباره.
+
+### E. حالة التحقق
+استخدم إحدى الحالات التالية بدقة:
+- `Converted – Not Yet Tested`
+- `Converted – Verified by Source Inspection`
+- `Build Tested Successfully`
+- `Runtime Tested Successfully`
+- `Pending – Missing Dependency`
+- `Blocked – Target Engine Limitation`
+
+---
+
+# 7. التحقق والمخرجات النهائية
+
+- عند توفر عدد كافٍ من الملفات، راجع الاتساق العام (المراجع، الأحداث، أنواع النوتات، المسارات، الحركات، الشيدرات، الـ uniforms، استدعاءات Psych المتبقية، صياغة HScript، قيم/توقيت اللعب، توافق Android، وإعدادات البناء).
+- وبعد اكتمال نقل ملفات المشروع، قدّم ملخصاً نهائياً يشمل: قائمة الملفات المنقولة، الملفات غير المعدّلة، طبقات التوافق/الملفات المساعدة، المشاكل والاعتماديات المتبقية، ملخص نقل الـ Charts والسكربتات والأحداث والشخصيات والشيدرات، نتائج تحقق Windows وAndroid وGitHub Actions، والميزات التي لم يمكن نقلها بمطابقة تامة مع السبب التقني.
+
+---
+
+# 8. تعليمات ختامية
+
+- **الدقة أهم من السرعة.** حلّل الملفات المرسلة فعلياً، وحافظ على الاتساق عبر الرسائل، ووضّح القرارات التقنية بالعربية.
+- سأبدأ بإرسال ملفات المشروع فردياً أو في مجموعات صغيرة؛ عالج كل دفعة بدقة وأدمجها في سجل النقل المستمر.
