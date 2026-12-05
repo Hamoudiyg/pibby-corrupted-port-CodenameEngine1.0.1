@@ -36,7 +36,7 @@ The migration scope includes, but is not limited to:
 |---|---|
 | Source Engine | Psych Engine 0.6.3 |
 | Target Engine | Codename Engine 1.0.1 |
-| Target Repository | https://github.com/CPsP-Team/CodenameEngine-Mobile |
+| Target Repository |I USE ANY Repository codename engine 1.0.1 or newer|
 | Haxe | 4.3.7 |
 | Desktop | Windows |
 | Mobile | Android |
