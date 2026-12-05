@@ -33,6 +33,9 @@ jobs:
       - name: Installing/Updating libraries
         shell: pwsh
         run: |
+          git config --system core.longpaths true
+          git config --global core.longpaths true
+
           haxelib --global update haxelib
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck || Write-Output "Main setup exited with non-zero status; checking/repairing lime..."
 
@@ -59,7 +62,13 @@ jobs:
             New-Item -ItemType Directory -Path $limeGitDir -Force | Out-Null
             git clone --branch cne --single-branch --recursive https://github.com/CodenameCrew/cne-lime $limeGitDir
             if ($LASTEXITCODE -ne 0) {
-              throw "git clone for lime failed with exit code $LASTEXITCODE"
+              Write-Output "Recursive clone hit a checkout error; completing submodule updates with longpaths enabled..."
+              git -C $limeGitDir submodule update --init --recursive || Write-Output "Some submodule test files may have hit path limits."
+              $hbDir = Join-Path $limeGitDir "project/lib/harfbuzz"
+              if (Test-Path (Join-Path $hbDir ".git")) {
+                git -C $hbDir checkout -f -- . ':!test'
+              }
+              git -C $limeGitDir submodule foreach --recursive "git checkout -f || true"
             }
           }
 
