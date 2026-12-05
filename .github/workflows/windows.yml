@@ -34,24 +34,13 @@ jobs:
         shell: pwsh
         run: |
           haxelib --global update haxelib
-          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
-          $libList = haxelib list | Out-String
-          Write-Output $libList
-          $limeMatch = [regex]::Match($libList, "(?m)^lime:\s*([^\r\n]+)")
-          if ($limeMatch.Success) {
-            $versions = $limeMatch.Groups[1].Value
-            $activeMatch = [regex]::Match($versions, "\[([^\]]+)\]")
-            if (-not $activeMatch.Success) {
-              $firstVer = ($versions -split ",")[0].Trim()
-              if ($firstVer) {
-                Write-Output "Setting active lime version to: $firstVer"
-                haxelib set lime $firstVer
-              }
-            }
-          }
+          haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck || Write-Output "Main setup exited with non-zero status; checking/repairing lime..."
 
-          $limeGitDir = ".haxelib/lime/git"
+          $limeBaseDir = ".haxelib/lime"
+          $limeGitDir = Join-Path $limeBaseDir "git"
           $limeJson = Join-Path $limeGitDir "haxelib.json"
+          $limeCurrentFile = Join-Path $limeBaseDir ".current"
+
           $jsonValid = $false
           if (Test-Path $limeJson) {
             try {
@@ -60,24 +49,28 @@ jobs:
             } catch {
               Write-Output "Invalid lime haxelib.json detected: $($_.Exception.Message)"
             }
-          } else {
-            Write-Output "lime haxelib.json missing at $limeJson"
           }
 
           if (-not $jsonValid) {
-            Write-Output "Re-cloning lime from CodenameCrew/cne-lime (ref: cne)..."
-            if (Test-Path ".haxelib/lime") {
-              Remove-Item ".haxelib/lime" -Recurse -Force -ErrorAction SilentlyContinue
+            Write-Output "Cloning lime directly via git from CodenameCrew/cne-lime (branch: cne)..."
+            if (Test-Path $limeBaseDir) {
+              Remove-Item $limeBaseDir -Recurse -Force -ErrorAction SilentlyContinue
             }
-            haxelib git lime https://github.com/CodenameCrew/cne-lime cne --skip-dependencies
-            if (Test-Path $limeJson) {
-              Write-Output "=== lime haxelib.json after re-clone ==="
-              Get-Content $limeJson -Raw
-              $null = Get-Content $limeJson -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
-            } else {
-              throw "lime haxelib.json still missing after git clone."
+            New-Item -ItemType Directory -Path $limeGitDir -Force | Out-Null
+            git clone --branch cne --single-branch --recursive https://github.com/CodenameCrew/cne-lime $limeGitDir
+            if ($LASTEXITCODE -ne 0) {
+              throw "git clone for lime failed with exit code $LASTEXITCODE"
             }
           }
+
+          New-Item -ItemType Directory -Path $limeBaseDir -Force | Out-Null
+          Set-Content -Path $limeCurrentFile -Value "git" -NoNewline
+          Write-Output "Set .haxelib/lime/.current to 'git'."
+
+          if (-not (Test-Path $limeJson)) {
+            throw "lime haxelib.json still missing at $limeJson"
+          }
+          $null = Get-Content $limeJson -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
       - name: Building the game
         run: |
           haxelib list
