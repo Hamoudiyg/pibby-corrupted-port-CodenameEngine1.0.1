@@ -31,11 +31,27 @@ jobs:
       #       .haxelib/
       #       export/release/windows/obj/
       - name: Installing/Updating libraries
+        shell: pwsh
         run: |
           haxelib --global update haxelib
           haxe -cp commandline -D analyzer-optimize --run Main setup -si --no-vscheck --no-gitcheck
+          $libList = haxelib list | Out-String
+          Write-Output $libList
+          $limeMatch = [regex]::Match($libList, "(?m)^lime:\s*([^\r\n]+)")
+          if ($limeMatch.Success) {
+            $versions = $limeMatch.Groups[1].Value
+            $activeMatch = [regex]::Match($versions, "\[([^\]]+)\]")
+            if (-not $activeMatch.Success) {
+              $firstVer = ($versions -split ",")[0].Trim()
+              if ($firstVer) {
+                Write-Output "Setting active lime version to: $firstVer"
+                haxelib set lime $firstVer
+              }
+            }
+          }
       - name: Building the game
         run: |
+          haxelib list
           haxelib run lime build windows -DCOMPILE_EXPERIMENTAL -DHXCPP_OPTIMIZE_LINK
       - name: Uploading artifact (executable)
         uses: actions/upload-artifact@v7
