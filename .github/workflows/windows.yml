@@ -49,6 +49,35 @@ jobs:
               }
             }
           }
+
+          $limeGitDir = ".haxelib/lime/git"
+          $limeJson = Join-Path $limeGitDir "haxelib.json"
+          $jsonValid = $false
+          if (Test-Path $limeJson) {
+            try {
+              $null = Get-Content $limeJson -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+              $jsonValid = $true
+            } catch {
+              Write-Output "Invalid lime haxelib.json detected: $($_.Exception.Message)"
+            }
+          } else {
+            Write-Output "lime haxelib.json missing at $limeJson"
+          }
+
+          if (-not $jsonValid) {
+            Write-Output "Re-cloning lime from CodenameCrew/cne-lime (ref: cne)..."
+            if (Test-Path ".haxelib/lime") {
+              Remove-Item ".haxelib/lime" -Recurse -Force -ErrorAction SilentlyContinue
+            }
+            haxelib git lime https://github.com/CodenameCrew/cne-lime cne --skip-dependencies
+            if (Test-Path $limeJson) {
+              Write-Output "=== lime haxelib.json after re-clone ==="
+              Get-Content $limeJson -Raw
+              $null = Get-Content $limeJson -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+            } else {
+              throw "lime haxelib.json still missing after git clone."
+            }
+          }
       - name: Building the game
         run: |
           haxelib list
