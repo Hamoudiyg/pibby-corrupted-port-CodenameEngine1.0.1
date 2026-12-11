@@ -1,0 +1,6 @@
+<!DOCTYPE codename-stage>
+<stage zoom="0.8" name="stage_clone" camX="450" camY="50">
+	<dad x="100" y="80" camxoffset="0" camyoffset="-50"/>
+	<gf x="400" y="0" camxoffset="0" camyoffset="-150"/>
+	<bf x="770" y="70" camxoffset="-50" camyoffset="-50"/>
+</stage>

@@ -1,1 +1,1 @@
---this js just a note to have a way to activate the glitch effect
+// This is just a note type script to activate the glitch effect

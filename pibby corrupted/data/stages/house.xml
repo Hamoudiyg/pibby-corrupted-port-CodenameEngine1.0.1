@@ -1,0 +1,6 @@
+<!DOCTYPE codename-stage>
+<stage zoom="0.3" name="house" camX="1100" camY="400">
+	<dad x="788" y="495" camxoffset="0" camyoffset="0"/>
+	<gf x="1080" y="400" camxoffset="0" camyoffset="0"/>
+	<bf x="1578" y="370" camxoffset="100" camyoffset="-30"/>
+</stage>

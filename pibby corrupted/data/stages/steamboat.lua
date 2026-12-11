@@ -1,76 +1,121 @@
-dir = 'backgrounds/williebg/Wille_BG_'
-function onCreate()
---------------non animated shit---------------
-makeLuaSprite("bg1",dir..'1',0, 0)
+import flixel.FlxG;
+import flixel.FlxSprite;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
+import funkin.game.PlayState;
 
-makeLuaSprite("bg6",dir..'6',0, 0)
+var dir:String = "backgrounds/williebg/Wille_BG_";
+var bgSprites:Array<FlxSprite> = [];
+var bg6:FlxSprite;
+var bg7:FlxSprite;
+var bg8:FlxSprite;
+var vig:FlxSprite;
 
-makeLuaSprite("bg9",dir..'9',1820, 1390)
+function makeWillieAnim(x:Float, y:Float, idx:Int, animName:String, fps:Int = 24, loop:Bool = true, angleVal:Float = 0):FlxSprite {
+	var spr = new FlxSprite(x, y);
+	spr.frames = Paths.getSparrowAtlas(dir + idx);
+	if (spr.frames != null) {
+		spr.animation.addByPrefix("Idle", animName, fps, loop);
+		spr.animation.play("Idle");
+	}
+	spr.angle = angleVal;
+	return spr;
+}
 
-----------------animated shit-----------------
-makeAnimatedLuaSprite('bg2', dir..'2', 1690, 750);
-addAnimationByPrefix('bg2','Idle', 'hill glitch', 24, true);
+function startVigOut() {
+	if (vig == null) return;
+	FlxTween.tween(vig, {alpha: 0.1}, 0.1, {
+		onComplete: function(_) {
+			startVigIn();
+		}
+	});
+}
 
-makeAnimatedLuaSprite('bg3', dir..'3', 2390, 710);
-addAnimationByPrefix('bg3','Idle', 'bush_goop', 24, true);
+function startVigIn() {
+	if (vig == null) return;
+	FlxTween.tween(vig, {alpha: 0.4}, FlxG.random.float(0.05, 0.1), {
+		onComplete: function(_) {
+			startVigOut();
+		}
+	});
+}
 
-makeAnimatedLuaSprite('bg4', dir..'4', 1365, 930);
-addAnimationByPrefix('bg4','Idle', 'birds', 24, true);
+function startBoatUp() {
+	if (bg6 == null) return;
+	FlxTween.tween(bg6, {y: 50}, 1, {
+		ease: FlxEase.sineInOut,
+		onComplete: function(_) {
+			startBoatDown();
+		}
+	});
+}
 
-makeAnimatedLuaSprite('bg5', dir..'5', -20, 205);
-addAnimationByPrefix('bg5','Idle', 'bird', 24, true);
+function startBoatDown() {
+	if (bg6 == null) return;
+	FlxTween.tween(bg6, {y: 0}, 1, {
+		ease: FlxEase.sineInOut,
+		onComplete: function(_) {
+			startBoatUp();
+		}
+	});
+}
 
-makeAnimatedLuaSprite('bg7', dir..'7', 0, 1195);
-addAnimationByPrefix('bg7','Idle', 'boat glitch', 24, true);
+function create() {
+	var bg1 = new FlxSprite(0, 0, Paths.image(dir + "1"));
+	bg6 = new FlxSprite(0, 0, Paths.image(dir + "6"));
+	var bg9 = new FlxSprite(1820, 1390, Paths.image(dir + "9"));
 
-makeAnimatedLuaSprite('bg8', dir..'8', 1635, 625);
-setProperty('bg8.angle', 35)--fixing the angle
-addAnimationByPrefix('bg8','Idle', 'flag', 24, true);
+	var bg2 = makeWillieAnim(1690, 750, 2, "hill glitch", 24, true, 0);
+	var bg3 = makeWillieAnim(2390, 710, 3, "bush_goop", 24, true, 0);
+	var bg4 = makeWillieAnim(1365, 930, 4, "birds", 24, true, 0);
+	var bg5 = makeWillieAnim(-20, 205, 5, "bird", 24, true, 0);
+	bg7 = makeWillieAnim(0, 1195, 7, "boat glitch", 24, true, 0);
+	bg8 = makeWillieAnim(1635, 625, 8, "flag", 24, true, 35);
+	var bg10 = makeWillieAnim(2600, 1470, 10, "fish", 24, true, 0);
 
-makeAnimatedLuaSprite('bg10', dir..'10', 2600, 1470);
-addAnimationByPrefix('bg10','Idle', 'fish', 24, true);
+	bgSprites = [bg1, bg2, bg3, bg4, bg5, bg6, bg7, bg8, bg9, bg10];
 
+	for (spr in bgSprites) {
+		if (spr == null) continue;
+		spr.scale.set(1.2, 1.2);
+		spr.updateHitbox();
+		add(spr);
+	}
+}
 
-for i = 1,10 do--scaling the objects to be a bit bigger
-scaleObject('bg'..i, 1.2, 1.2)
-addLuaSprite("bg"..i);
-end
-end
+function postCreate() {
+	vig = new FlxSprite(0, 0, Paths.image("vig"));
+	vig.cameras = [camHUD];
+	vig.alpha = 0.3;
+	add(vig);
 
+	var vigIdx = members.indexOf(vig);
+	if (vigIdx >= 0 && vigIdx != 30 && 30 < members.length) {
+		remove(vig, false);
+		insert(30, vig);
+	}
 
+	startVigOut();
+	startBoatUp();
+}
 
-function onCreatePost()
-makeLuaSprite("vig",'vig',0, 0)
-setObjectCamera('vig', 'other')
-setProperty('vig.alpha', 0.3)
-setObjectOrder('vig',30)
-addLuaSprite("vig");
+function postUpdate(elapsed:Float) {
+	if (bg6 != null) {
+		if (bg7 != null) bg7.y = bg6.y + 1200;
+		if (bg8 != null) bg8.y = bg6.y + 625;
+	}
+}
 
-    doTweenAlpha('VigTweenOut', 'vig', 0.1, 0.1)--start Vignette fade in n out stuff
-    doTweenY('moveUp', 'bg6', 50, 1, 'sineInOut')--start boat to move up and down
-end
+function update(elapsed:Float) {
+	if (PlayState.SONG != null && PlayState.SONG.notes != null && curBeat >= 0) {
+		var secIdx:Int = Std.int(curStep / 16);
+		var mustHit:Bool = (secIdx >= 0 && secIdx < PlayState.SONG.notes.length && PlayState.SONG.notes[secIdx] != null)
+			? PlayState.SONG.notes[secIdx].mustHitSection
+			: false;
 
-function onTweenCompleted(tag)
-    if tag == 'VigTweenOut' then
-        doTweenAlpha('VigTweenIn', 'vig', 0.4, getRandomFloat(0.05,0.1))
-    elseif tag == 'VigTweenIn' then
-        doTweenAlpha('VigTweenOut', 'vig', 0.1, getRandomFloat(0.05,0.1))
-    end
-
-    if tag == 'moveUp' then
-        doTweenY('moveDown', 'bg6', 0, 1, 'sineInOut')
-    elseif tag == 'moveDown' then
-        doTweenY('moveUp', 'bg6', 50, 1, 'sineInOut')
-    end
-end
-
-function onUpdatePost()
-    setProperty('bg7.y', getProperty('bg6.y') + 1200)--move boat goo glitch
-    setProperty('bg8.y', getProperty('bg6.y') + 625)--move flag
-end
-
-function onUpdate()
-    if not mustHitSection and not folowcam then--makes dad camera not delayed anymore
-        cameraSetTarget('dad')
-    end
-end
+		if (!mustHit && dad != null) {
+			var mid = dad.getMidpoint();
+			camFollow.setPosition(mid.x + 150 + dad.cameraPosition[0], mid.y - 100 + dad.cameraPosition[1]);
+		}
+	}
+}

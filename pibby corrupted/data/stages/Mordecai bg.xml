@@ -1,0 +1,6 @@
+<!DOCTYPE codename-stage>
+<stage zoom="0.7" name="Mordecai bg" camX="1350" camY="550">
+	<dad x="925" y="510" camxoffset="-90" camyoffset="0"/>
+	<gf x="1700" y="560" camxoffset="0" camyoffset="0"/>
+	<bf x="1805" y="560" camxoffset="0" camyoffset="0"/>
+</stage>

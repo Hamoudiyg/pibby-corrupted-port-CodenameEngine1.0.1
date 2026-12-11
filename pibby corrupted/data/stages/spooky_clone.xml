@@ -1,0 +1,6 @@
+<!DOCTYPE codename-stage>
+<stage zoom="1" name="spooky_clone" camX="580" camY="200">
+	<dad x="370" y="470" camxoffset="200" camyoffset="0"/>
+	<gf x="400" y="130" camxoffset="0" camyoffset="0"/>
+	<bf x="800" y="0" camxoffset="0" camyoffset="-50"/>
+</stage>

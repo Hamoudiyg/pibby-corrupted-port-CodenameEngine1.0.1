@@ -1,0 +1,6 @@
+<!DOCTYPE codename-stage>
+<stage zoom="0.6" name="livesey-boat" camX="1500" camY="1400">
+	<dad x="830" y="1660" camxoffset="0" camyoffset="0"/>
+	<gf x="1575" y="700" camxoffset="0" camyoffset="0"/>
+	<bf x="2200" y="1660" camxoffset="0" camyoffset="0"/>
+</stage>
