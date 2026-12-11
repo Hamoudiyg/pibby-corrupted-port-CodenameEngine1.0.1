@@ -789,3 +789,9 @@ Accuracy and preservation of original behavior are more important than speed or 
 I will begin sending the project files individually or in small batches. Process each batch carefully and integrate it into the ongoing migration record.
 
 The final goal is a complete and faithful Pibby Corrupted migration to Codename Engine 1.0.1, with all required Lua logic converted to HScript and the project verified for Windows, Android, and GitHub Actions to the extent supported by the exact target engine implementation.
+
+
+
+
+
+اريد تحويل مود psych engine 0.6.3 او 1.0.4 الى codename engine احدث اصدار مثل مود pibby corrupted اولا نبدأ بعمل تحويل لمسارات الملفات بعدها الملفات بعدها تحويل الاكواد والصيغ
