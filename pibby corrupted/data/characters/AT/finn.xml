@@ -1,0 +1,8 @@
+<!DOCTYPE codename-engine-character>
+<character isPlayer="false" sprite="AT/finn" scale="0.9" antialiasing="true" flipX="false" camX="-40" camY="-30" holdTime="6.1" icon="finn" color="#FFFFFF">
+	<anim name="idle" anim="Finn Idle" x="290" y="140" fps="24" loop="true"/>
+	<anim name="singLEFT" anim="Finn Left" x="843" y="9" fps="24" loop="false"/>
+	<anim name="singDOWN" anim="Finn Down" x="188" y="10" fps="24" loop="false"/>
+	<anim name="singUP" anim="Finn Up" x="184" y="320" fps="24" loop="false"/>
+	<anim name="singRIGHT" anim="Finn Right" x="388" y="240" fps="24" loop="false"/>
+</character>

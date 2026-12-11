@@ -1,0 +1,9 @@
+<!DOCTYPE codename-engine-character>
+<character isPlayer="false" sprite="AT/jake" scale="0.8" antialiasing="true" flipX="false" camX="-70" camY="90" holdTime="6.1" icon="jake" color="#FFCB46">
+	<anim name="idle" anim="Jake Idle" x="140" y="-70" fps="24" loop="true"/>
+	<anim name="singLEFT" anim="Jake Left note" x="441" y="59" fps="24" loop="false"/>
+	<anim name="singDOWN" anim="Jake Down note" x="128" y="-205" fps="24" loop="false"/>
+	<anim name="singUP" anim="Jake Up note" x="294" y="350" fps="24" loop="false"/>
+	<anim name="singRIGHT" anim="Jake Right note" x="58" y="233" fps="24" loop="false"/>
+	<anim name="singUP-alt" anim="Jake Laugh" x="70" y="240" fps="20" loop="false"/>
+</character>

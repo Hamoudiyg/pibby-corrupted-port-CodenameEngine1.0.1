@@ -1,0 +1,8 @@
+<!DOCTYPE codename-engine-character>
+<character isPlayer="false" sprite="AT/bubblegum" scale="0.9" antialiasing="false" flipX="false" camX="-200" camY="-150" holdTime="6.1" icon="bubblegum" color="#FE4EC3">
+	<anim name="idle" anim="Idle" x="230" y="100" fps="24" loop="true"/>
+	<anim name="singLEFT" anim="Left" x="557" y="126" fps="24" loop="false"/>
+	<anim name="singDOWN" anim="Down" x="378" y="25" fps="24" loop="false"/>
+	<anim name="singUP" anim="Up" x="864" y="498" fps="24" loop="false"/>
+	<anim name="singRIGHT" anim="Right" x="248" y="190" fps="24" loop="false"/>
+</character>
